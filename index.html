@@ -196,6 +196,21 @@
             box-shadow: 0 10px 20px rgba(78, 205, 196, 0.3);
         }
         
+        .btn-warning {
+            background: var(--warning);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 209, 102, 0.3);
+        }
+        
         .btn-danger {
             background: var(--danger);
             border: none;
@@ -458,6 +473,22 @@
             flex: 1;
         }
         
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .main-action {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .secondary-actions {
+            display: flex;
+            gap: 15px;
+        }
+        
         /* Responsive adjustments */
         @media (max-width: 992px) {
             .wheel {
@@ -482,7 +513,7 @@
                 height: 350px;
             }
             
-            .button-group {
+            .main-action, .secondary-actions {
                 flex-direction: column;
             }
         }
@@ -547,6 +578,19 @@
             border-radius: 10px !important;
             color: var(--light) !important;
         }
+        
+        .retry-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .retry-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--accent);
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -580,16 +624,21 @@
                             </div>
                         </div>
                         
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-success glow" id="spinBtn" disabled>
-                                <i class="fas fa-play me-2"></i>Spin the Wheel
-                            </button>
-                        </div>
-                        
-                        <div class="button-group">
-                            <button class="btn btn-danger" id="resetBtn">
-                                <i class="fas fa-redo me-2"></i>Reset All
-                            </button>
+                        <div class="action-buttons">
+                            <div class="main-action">
+                                <button class="btn btn-success glow" id="spinBtn" disabled>
+                                    <i class="fas fa-play me-2"></i>Spin the Wheel
+                                </button>
+                                <button class="btn btn-warning" id="retryBtn" disabled>
+                                    <i class="fas fa-redo me-2"></i>Spin Again
+                                </button>
+                            </div>
+                            
+                            <div class="secondary-actions">
+                                <button class="btn btn-danger" id="resetBtn">
+                                    <i class="fas fa-broom me-2"></i>Reset All
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -611,6 +660,15 @@
                                 </svg>
                             </div>
                         </div>
+                    </div>
+                </div>
+                
+                <div class="retry-section">
+                    <h4 class="retry-title">Quick Actions</h4>
+                    <div class="button-group">
+                        <button class="btn btn-warning" id="quickRetryBtn" disabled>
+                            <i class="fas fa-sync-alt me-2"></i>Quick Spin Again
+                        </button>
                     </div>
                 </div>
             </div>
@@ -655,6 +713,8 @@
             const addChoiceBtn = document.getElementById('addChoiceBtn');
             const choicesList = document.getElementById('choicesList');
             const spinBtn = document.getElementById('spinBtn');
+            const retryBtn = document.getElementById('retryBtn');
+            const quickRetryBtn = document.getElementById('quickRetryBtn');
             const resetBtn = document.getElementById('resetBtn');
             const wheel = document.getElementById('wheel');
             const wheelSvg = document.getElementById('wheelSvg');
@@ -665,6 +725,8 @@
             
             let choices = [];
             let history = [];
+            let lastResult = null;
+            let isSpinning = false;
             let colors = [
                 '#8A2BE2', '#00CED1', '#FF6B8B', '#4ECDC4', 
                 '#FFD166', '#6A0572', '#118AB2', '#EF476F'
@@ -702,7 +764,7 @@
                 choices.push(choice);
                 updateChoicesList();
                 updateWheel();
-                updateSpinButton();
+                updateButtons();
             }
             
             // Update the choices list UI
@@ -733,7 +795,7 @@
                         choices.splice(index, 1);
                         updateChoicesList();
                         updateWheel();
-                        updateSpinButton();
+                        updateButtons();
                     });
                 });
             }
@@ -823,17 +885,20 @@
                 });
             }
             
-            // Update spin button state
-            function updateSpinButton() {
-                spinBtn.disabled = choices.length < 2;
+            // Update button states
+            function updateButtons() {
+                const hasChoices = choices.length >= 2;
+                spinBtn.disabled = !hasChoices || isSpinning;
+                retryBtn.disabled = !hasChoices || !lastResult || isSpinning;
+                quickRetryBtn.disabled = !hasChoices || !lastResult || isSpinning;
             }
             
             // Spin the wheel
-            spinBtn.addEventListener('click', function() {
-                if (choices.length < 2) return;
+            function spinWheel() {
+                if (choices.length < 2 || isSpinning) return;
                 
-                // Disable button during spin
-                spinBtn.disabled = true;
+                isSpinning = true;
+                updateButtons();
                 
                 // Calculate random rotation (multiple full rotations + offset to land on a segment)
                 const segmentAngle = 360 / choices.length;
@@ -847,6 +912,7 @@
                 // Show result after animation completes
                 setTimeout(() => {
                     const result = choices[randomSegment];
+                    lastResult = result;
                     
                     // Show SweetAlert popup
                     Swal.fire({
@@ -864,9 +930,25 @@
                     // Add to history
                     addToHistory(choices, result);
                     
-                    // Re-enable spin button
-                    spinBtn.disabled = false;
+                    // Re-enable buttons
+                    isSpinning = false;
+                    updateButtons();
                 }, 4000);
+            }
+            
+            // Spin button event
+            spinBtn.addEventListener('click', spinWheel);
+            
+            // Retry button event (same options)
+            retryBtn.addEventListener('click', function() {
+                if (choices.length < 2 || isSpinning) return;
+                spinWheel();
+            });
+            
+            // Quick retry button event
+            quickRetryBtn.addEventListener('click', function() {
+                if (choices.length < 2 || isSpinning) return;
+                spinWheel();
             });
             
             // Reset all options and wheel
@@ -894,6 +976,7 @@
                     if (result.isConfirmed) {
                         // Reset choices array
                         choices = [];
+                        lastResult = null;
                         
                         // Reset wheel rotation
                         wheel.style.transform = 'rotate(0deg)';
@@ -901,7 +984,7 @@
                         // Update UI
                         updateChoicesList();
                         updateWheel();
-                        updateSpinButton();
+                        updateButtons();
                         
                         Swal.fire({
                             title: 'Reset Complete!',
@@ -1035,7 +1118,7 @@
             // Initialize the app
             updateChoicesList();
             updateWheel();
-            updateSpinButton();
+            updateButtons();
             updateHistoryList();
         });
     </script>
