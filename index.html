@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decision Wheel - Premium Choice Maker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <style>
+        :root {
+            --primary: #8A2BE2;
+            --secondary: #FF6B8B;
+            --accent: #00CED1;
+            --dark: #2C2C54;
+            --light: #F7F9FC;
+            --success: #4ECDC4;
+            --warning: #FFD166;
+            --gradient: linear-gradient(135deg, #8A2BE2 0%, #00CED1 100%);
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0F0F1B 0%, #2C2C54 100%);
+            min-height: 100vh;
+            color: var(--light);
+            overflow-x: hidden;
+        }
+        
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            border-radius: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(138, 43, 226, 0.5));
+        }
+        
+        h1 {
+            font-weight: 800;
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .subtitle {
+            color: #B8B8D1;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 25px;
+            overflow: hidden;
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            background: rgba(44, 44, 84, 0.7);
+            color: white;
+            font-weight: 600;
+            padding: 18px 25px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+        }
+        
+        .card-header i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+        
+        .card-body {
+            padding: 25px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-control {
+            border-radius: 12px;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            transition: all 0.3s;
+        }
+        
+        .form-control::placeholder {
+            color: #B8B8D1;
+        }
+        
+        .form-control:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 0.25rem rgba(0, 206, 209, 0.25);
+            color: white;
+        }
+        
+        .btn-primary {
+            background: var(--gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 30px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(78, 205, 196, 0.3);
+        }
+        
+        .choice-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent);
+            animation: fadeIn 0.5s ease;
+            transition: all 0.3s;
+        }
+        
+        .choice-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .choice-text {
+            flex-grow: 1;
+            margin-right: 15px;
+            font-weight: 500;
+        }
+        
+        .remove-choice {
+            color: #FF6B8B;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(255, 107, 139, 0.1);
+        }
+        
+        .remove-choice:hover {
+            transform: scale(1.1);
+            background: rgba(255, 107, 139, 0.2);
+        }
+        
+        /* Wheel Styles */
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 500px;
+            position: relative;
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+        }
+        
+        .wheel-svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 20px rgba(138, 43, 226, 0.5));
+        }
+        
+        .wheel-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: var(--dark);
+            border-radius: 50%;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 8px rgba(44, 44, 84, 0.8);
+        }
+        
+        .wheel-center::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            z-index: 20;
+            color: var(--secondary);
+            filter: drop-shadow(0 0 10px rgba(255, 107, 139, 0.7));
+        }
+        
+        .wheel-pointer i {
+            font-size: 40px;
+        }
+        
+        .wheel-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0);
+            font-weight: bold;
+            text-align: center;
+            pointer-events: none;
+            fill: white;
+            font-size: 14px;
+        }
+        
+        .history-container {
+            margin-top: 30px;
+        }
+        
+        .history-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .history-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+        
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .history-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .history-actions button {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: var(--light);
+            padding: 8px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+        
+        .history-actions button:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .history-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            border-left: 4px solid var(--success);
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateX(5px);
+        }
+        
+        .history-result {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--success);
+        }
+        
+        .history-details {
+            flex-grow: 1;
+            margin-left: 15px;
+        }
+        
+        .history-options {
+            font-size: 0.9rem;
+            color: #B8B8D1;
+            margin-top: 5px;
+        }
+        
+        .history-time {
+            font-size: 0.8rem;
+            color: #8A8AA8;
+            text-align: right;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #B8B8D1;
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 25px;
+            color: #B8B8D1;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 992px) {
+            .wheel {
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .logo {
+                font-size: 2.8rem;
+            }
+            
+            .wheel {
+                height: 350px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .app-container {
+                padding: 15px;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .wheel {
+                height: 300px;
+            }
+            
+            .history-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .history-time {
+                margin-top: 10px;
+                text-align: left;
+            }
+        }
+        
+        .glow {
+            animation: glow 1.5s ease-in-out infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                box-shadow: 0 0 10px rgba(138, 43, 226, 0.5), 0 0 20px rgba(138, 43, 226, 0.3);
+            }
+            to {
+                box-shadow: 0 0 15px rgba(138, 43, 226, 0.7), 0 0 30px rgba(138, 43, 226, 0.5);
+            }
+        }
+        
+        .swal2-popup {
+            background: var(--dark) !important;
+            color: var(--light) !important;
+            border-radius: 20px !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+        
+        .swal2-title {
+            color: var(--accent) !important;
+        }
+        
+        .swal2-confirm {
+            background: var(--gradient) !important;
+            border: none !important;
+            border-radius: 10px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-dharmachakra"></i>
+            </div>
+            <h1>Decision Wheel</h1>
+            <p class="subtitle">Let the wheel of fortune make your tough decisions with style</p>
+        </div>
+        
+        <div class="row">
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-plus-circle"></i> Add Your Options
+                    </div>
+                    <div class="card-body">
+                        <div class="input-group mb-4">
+                            <input type="text" class="form-control" id="choiceInput" placeholder="Enter an option...">
+                            <button class="btn btn-primary" type="button" id="addChoiceBtn">
+                                <i class="fas fa-plus me-2"></i> Add
+                            </button>
+                        </div>
+                        
+                        <div id="choicesList" class="mb-4">
+                            <div class="empty-state">
+                                <i class="fas fa-list-ul"></i>
+                                <p>Your options will appear here</p>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-success glow" id="spinBtn" disabled>
+                                <i class="fas fa-play me-2"></i>Spin the Wheel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fas fa-dharmachakra"></i> Decision Wheel
+                    </div>
+                    <div class="card-body">
+                        <div class="wheel-container">
+                            <div class="wheel-pointer">
+                                <i class="fas fa-caret-down"></i>
+                            </div>
+                            <div class="wheel" id="wheel">
+                                <svg class="wheel-svg" viewBox="0 0 100 100" id="wheelSvg">
+                                    <!-- Wheel segments will be generated here -->
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history-container">
+            <div class="history-card">
+                <div class="history-header">
+                    <h3 class="history-title">
+                        <i class="fas fa-history me-2"></i>Decision History
+                    </h3>
+                    <div class="history-actions">
+                        <button id="clearHistoryBtn">
+                            <i class="fas fa-trash me-1"></i> Clear
+                        </button>
+                        <button id="exportHistoryBtn">
+                            <i class="fas fa-download me-1"></i> Export
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="historyList">
+                    <!-- History items will be added here -->
+                </div>
+                <div id="emptyHistory" class="empty-state">
+                    <i class="fas fa-history"></i>
+                    <p>Your decision history will appear here</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Decision Wheel &copy; 2023 | Premium Decision Making Experience</p>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const choiceInput = document.getElementById('choiceInput');
+            const addChoiceBtn = document.getElementById('addChoiceBtn');
+            const choicesList = document.getElementById('choicesList');
+            const spinBtn = document.getElementById('spinBtn');
+            const wheel = document.getElementById('wheel');
+            const wheelSvg = document.getElementById('wheelSvg');
+            const historyList = document.getElementById('historyList');
+            const emptyHistory = document.getElementById('emptyHistory');
+            const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+            const exportHistoryBtn = document.getElementById('exportHistoryBtn');
+            
+            let choices = [];
+            let history = [];
+            let colors = [
+                '#8A2BE2', '#00CED1', '#FF6B8B', '#4ECDC4', 
+                '#FFD166', '#6A0572', '#118AB2', '#EF476F'
+            ];
+            
+            // Add choice to the list
+            addChoiceBtn.addEventListener('click', function() {
+                const choice = choiceInput.value.trim();
+                if (choice) {
+                    addChoice(choice);
+                    choiceInput.value = '';
+                    choiceInput.focus();
+                }
+            });
+            
+            // Also allow adding with Enter key
+            choiceInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addChoiceBtn.click();
+                }
+            });
+            
+            // Add choice function
+            function addChoice(choice) {
+                if (choices.includes(choice)) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Duplicate Option',
+                        text: 'This option is already in your list!',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                choices.push(choice);
+                updateChoicesList();
+                updateWheel();
+                updateSpinButton();
+            }
+            
+            // Update the choices list UI
+            function updateChoicesList() {
+                choicesList.innerHTML = '';
+                
+                if (choices.length === 0) {
+                    choicesList.innerHTML = '<div class="empty-state"><i class="fas fa-list-ul"></i><p>Your options will appear here</p></div>';
+                    return;
+                }
+                
+                choices.forEach((choice, index) => {
+                    const choiceItem = document.createElement('div');
+                    choiceItem.className = 'choice-item';
+                    choiceItem.innerHTML = `
+                        <span class="choice-text">${choice}</span>
+                        <span class="remove-choice" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </span>
+                    `;
+                    choicesList.appendChild(choiceItem);
+                });
+                
+                // Add event listeners to remove buttons
+                document.querySelectorAll('.remove-choice').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        choices.splice(index, 1);
+                        updateChoicesList();
+                        updateWheel();
+                        updateSpinButton();
+                    });
+                });
+            }
+            
+            // Update wheel visualization
+            function updateWheel() {
+                wheelSvg.innerHTML = '';
+                
+                if (choices.length === 0) {
+                    // Show empty wheel
+                    const emptyCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    emptyCircle.setAttribute('cx', '50');
+                    emptyCircle.setAttribute('cy', '50');
+                    emptyCircle.setAttribute('r', '45');
+                    emptyCircle.setAttribute('fill', 'rgba(255, 255, 255, 0.05)');
+                    emptyCircle.setAttribute('stroke', 'rgba(255, 255, 255, 0.1)');
+                    emptyCircle.setAttribute('stroke-width', '2');
+                    wheelSvg.appendChild(emptyCircle);
+                    
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', '50');
+                    text.setAttribute('y', '50');
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('dominant-baseline', 'middle');
+                    text.setAttribute('fill', '#B8B8D1');
+                    text.setAttribute('font-size', '5');
+                    text.textContent = 'Add options to create wheel';
+                    wheelSvg.appendChild(text);
+                    
+                    return;
+                }
+                
+                const angle = 360 / choices.length;
+                
+                choices.forEach((choice, index) => {
+                    const startAngle = index * angle;
+                    const endAngle = (index + 1) * angle;
+                    
+                    // Create path for segment
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    const startRad = (startAngle - 90) * Math.PI / 180;
+                    const endRad = (endAngle - 90) * Math.PI / 180;
+                    
+                    const x1 = 50 + 45 * Math.cos(startRad);
+                    const y1 = 50 + 45 * Math.sin(startRad);
+                    const x2 = 50 + 45 * Math.cos(endRad);
+                    const y2 = 50 + 45 * Math.sin(endRad);
+                    
+                    const largeArc = endAngle - startAngle <= 180 ? 0 : 1;
+                    
+                    const pathData = [
+                        'M', 50, 50,
+                        'L', x1, y1,
+                        'A', 45, 45, 0, largeArc, 1, x2, y2,
+                        'Z'
+                    ].join(' ');
+                    
+                    path.setAttribute('d', pathData);
+                    path.setAttribute('fill', colors[index % colors.length]);
+                    path.setAttribute('stroke', 'rgba(255, 255, 255, 0.2)');
+                    path.setAttribute('stroke-width', '0.5');
+                    wheelSvg.appendChild(path);
+                    
+                    // Add text to segment
+                    const textAngle = (startAngle + endAngle) / 2;
+                    const textRad = (textAngle - 90) * Math.PI / 180;
+                    const textX = 50 + 25 * Math.cos(textRad);
+                    const textY = 50 + 25 * Math.sin(textRad);
+                    
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    text.setAttribute('x', textX);
+                    text.setAttribute('y', textY);
+                    text.setAttribute('text-anchor', 'middle');
+                    text.setAttribute('dominant-baseline', 'middle');
+                    text.setAttribute('fill', 'white');
+                    text.setAttribute('font-size', '3.5');
+                    text.setAttribute('font-weight', 'bold');
+                    text.setAttribute('transform', `rotate(${textAngle}, ${textX}, ${textY})`);
+                    
+                    // Truncate text if too long
+                    const maxChars = 12;
+                    const displayText = choice.length > maxChars ? 
+                        choice.substring(0, maxChars) + '...' : choice;
+                    
+                    text.textContent = displayText;
+                    wheelSvg.appendChild(text);
+                });
+            }
+            
+            // Update spin button state
+            function updateSpinButton() {
+                spinBtn.disabled = choices.length < 2;
+            }
+            
+            // Spin the wheel
+            spinBtn.addEventListener('click', function() {
+                if (choices.length < 2) return;
+                
+                // Disable button during spin
+                spinBtn.disabled = true;
+                
+                // Calculate random rotation (multiple full rotations + offset to land on a segment)
+                const segmentAngle = 360 / choices.length;
+                const randomSegment = Math.floor(Math.random() * choices.length);
+                const extraRotations = 5; // Number of full rotations before stopping
+                const rotation = extraRotations * 360 + (360 - randomSegment * segmentAngle);
+                
+                // Apply rotation with CSS
+                wheel.style.transform = `rotate(${rotation}deg)`;
+                
+                // Show result after animation completes
+                setTimeout(() => {
+                    const result = choices[randomSegment];
+                    
+                    // Show SweetAlert popup
+                    Swal.fire({
+                        title: 'The Wheel Has Decided!',
+                        html: `<div style="font-size: 1.5rem; color: #00CED1; font-weight: bold; margin: 20px 0;">${result}</div>`,
+                        icon: 'success',
+                        confirmButtonText: 'Awesome!',
+                        background: '#2C2C54',
+                        color: '#F7F9FC',
+                        customClass: {
+                            confirmButton: 'btn-primary'
+                        }
+                    });
+                    
+                    // Add to history
+                    addToHistory(choices, result);
+                    
+                    // Re-enable spin button
+                    spinBtn.disabled = false;
+                }, 4000);
+            });
+            
+            // Add decision to history
+            function addToHistory(options, result) {
+                const historyItem = {
+                    options: [...options],
+                    result: result,
+                    timestamp: new Date().toLocaleString()
+                };
+                
+                history.unshift(historyItem);
+                updateHistoryList();
+            }
+            
+            // Update history list UI
+            function updateHistoryList() {
+                historyList.innerHTML = '';
+                
+                if (history.length === 0) {
+                    emptyHistory.style.display = 'block';
+                    return;
+                }
+                
+                emptyHistory.style.display = 'none';
+                
+                history.forEach((item, index) => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    let optionsText = item.options.join(', ');
+                    if (optionsText.length > 50) {
+                        optionsText = optionsText.substring(0, 50) + '...';
+                    }
+                    
+                    historyItem.innerHTML = `
+                        <div class="history-result">${item.result}</div>
+                        <div class="history-details">
+                            <div class="history-options">From: ${optionsText}</div>
+                        </div>
+                        <div class="history-time">${item.timestamp}</div>
+                    `;
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // Clear history
+            clearHistoryBtn.addEventListener('click', function() {
+                if (history.length === 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No History',
+                        text: 'There is no history to clear.',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                Swal.fire({
+                    title: 'Clear History?',
+                    text: 'This action cannot be undone.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, clear it!',
+                    cancelButtonText: 'Cancel',
+                    background: '#2C2C54',
+                    color: '#F7F9FC'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        history = [];
+                        updateHistoryList();
+                        Swal.fire({
+                            title: 'Cleared!',
+                            text: 'Your decision history has been cleared.',
+                            icon: 'success',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            });
+            
+            // Export history
+            exportHistoryBtn.addEventListener('click', function() {
+                if (history.length === 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No History',
+                        text: 'There is no history to export.',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                let csvContent = "data:text/csv;charset=utf-8,";
+                csvContent += "Result,Options,Timestamp\n";
+                
+                history.forEach(item => {
+                    const row = [
+                        `"${item.result}"`,
+                        `"${item.options.join(', ')}"`,
+                        `"${item.timestamp}"`
+                    ].join(",");
+                    csvContent += row + "\n";
+                });
+                
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", "decision_wheel_history.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Exported!',
+                    text: 'Your decision history has been exported as a CSV file.',
+                    confirmButtonText: 'OK'
+                });
+            });
+            
+            // Initialize the app
+            updateChoicesList();
+            updateWheel();
+            updateSpinButton();
+            updateHistoryList();
+        });
+    </script>
+</body>
+</html>
