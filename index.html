@@ -16,6 +16,7 @@
             --light: #F7F9FC;
             --success: #4ECDC4;
             --warning: #FFD166;
+            --danger: #EF476F;
             --gradient: linear-gradient(135deg, #8A2BE2 0%, #00CED1 100%);
             --glass: rgba(255, 255, 255, 0.1);
         }
@@ -193,6 +194,20 @@
         .btn-success:hover {
             transform: translateY(-3px);
             box-shadow: 0 10px 20px rgba(78, 205, 196, 0.3);
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            border: none;
+            border-radius: 12px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(239, 71, 111, 0.3);
         }
         
         .choice-item {
@@ -432,6 +447,17 @@
             border-top: 1px solid rgba(255, 255, 255, 0.1);
         }
         
+        /* Button Group Styles */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .button-group .btn {
+            flex: 1;
+        }
+        
         /* Responsive adjustments */
         @media (max-width: 992px) {
             .wheel {
@@ -454,6 +480,10 @@
             
             .wheel {
                 height: 350px;
+            }
+            
+            .button-group {
+                flex-direction: column;
             }
         }
         
@@ -510,6 +540,13 @@
             border: none !important;
             border-radius: 10px !important;
         }
+        
+        .swal2-cancel {
+            background: rgba(255, 255, 255, 0.1) !important;
+            border: none !important;
+            border-radius: 10px !important;
+            color: var(--light) !important;
+        }
     </style>
 </head>
 <body>
@@ -546,6 +583,12 @@
                         <div class="d-grid gap-2">
                             <button class="btn btn-success glow" id="spinBtn" disabled>
                                 <i class="fas fa-play me-2"></i>Spin the Wheel
+                            </button>
+                        </div>
+                        
+                        <div class="button-group">
+                            <button class="btn btn-danger" id="resetBtn">
+                                <i class="fas fa-redo me-2"></i>Reset All
                             </button>
                         </div>
                     </div>
@@ -612,6 +655,7 @@
             const addChoiceBtn = document.getElementById('addChoiceBtn');
             const choicesList = document.getElementById('choicesList');
             const spinBtn = document.getElementById('spinBtn');
+            const resetBtn = document.getElementById('resetBtn');
             const wheel = document.getElementById('wheel');
             const wheelSvg = document.getElementById('wheelSvg');
             const historyList = document.getElementById('historyList');
@@ -823,6 +867,50 @@
                     // Re-enable spin button
                     spinBtn.disabled = false;
                 }, 4000);
+            });
+            
+            // Reset all options and wheel
+            resetBtn.addEventListener('click', function() {
+                if (choices.length === 0) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No Options',
+                        text: 'There are no options to reset.',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+                
+                Swal.fire({
+                    title: 'Reset All Options?',
+                    text: 'This will clear all your current options and reset the wheel.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, reset!',
+                    cancelButtonText: 'Cancel',
+                    background: '#2C2C54',
+                    color: '#F7F9FC'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Reset choices array
+                        choices = [];
+                        
+                        // Reset wheel rotation
+                        wheel.style.transform = 'rotate(0deg)';
+                        
+                        // Update UI
+                        updateChoicesList();
+                        updateWheel();
+                        updateSpinButton();
+                        
+                        Swal.fire({
+                            title: 'Reset Complete!',
+                            text: 'All options have been cleared and the wheel has been reset.',
+                            icon: 'success',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
             });
             
             // Add decision to history
